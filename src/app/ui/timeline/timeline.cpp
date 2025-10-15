@@ -2886,7 +2886,12 @@ void Timeline::drawRangeOutline(ui::Graphics* g)
   switch (m_dropRange.type()) {
     case Range::kCels: {
       gfx::Rect outlineBounds(dropBounds);
-      outlineBounds.enlarge(outlineWidth());
+      const int s = outlineWidth();
+      outlineBounds.enlarge(gfx::Border(s - guiscale(), s - guiscale(), s, s));
+      if (outlineBounds.x < clientBounds().x)
+        outlineBounds.offset(s, 0).inflate(-s, 0);
+      if (outlineBounds.y < clientBounds().y)
+        outlineBounds.offset(0, s).inflate(0, -s);
       info.styleFlags = ui::Style::Layer::kFocus;
       theme()->paintWidgetPart(g, styles.timelineRangeOutline(), outlineBounds, info);
 
